@@ -1,0 +1,109 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: 0
+  RUST_BACKTRACE: short
+
+jobs:
+  fmt:
+    name: rustfmt
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the pinned toolchain
+        run: rustup toolchain install
+      - run: cargo fmt --all --check
+
+  ui:
+    name: ui (wasm32)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the pinned toolchain
+        run: rustup toolchain install
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          key: wasm32
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+      - uses: taiki-e/install-action@ba5e746c23a7afe3397118297613968c6e2d46e6 # v2.90.16
+        with:
+          tool: trunk@0.21.14
+      - name: Clippy (wasm32)
+        run: cargo clippy -p dbd-ui --target wasm32-unknown-unknown --all-targets --locked -- -D warnings
+      - name: Build the interface
+        working-directory: ui
+        run: trunk build --locked
+      # The Tauri context embeds `frontendDist` at compile time: the native
+      # job needs this build to compile the app crate.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ui-dist
+          path: ui/dist
+          retention-days: 1
+          if-no-files-found: error
+
+  native:
+    name: clippy + tests (windows)
+    needs: ui
+    runs-on: windows-latest
+    env:
+      # Real captures and OCR models feed the end-to-end detection tests,
+      # which are skipped without them.
+      DBD_FIXTURES_DIR: ${{ github.workspace }}/upstream/test/fixtures/map-detector
+      DBD_OCR_MODELS_DIR: ${{ github.workspace }}/ocr-models
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Fetch the upstream detection fixtures
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: LucaFontanot/dbd-map-overlay
+          # The upstream revision docs/upstream/ maps (1.7.2).
+          ref: 8b0f9ad13f3abbc6b039c5a579e1d3e66eb20f46
+          path: upstream
+          sparse-checkout: test/fixtures/map-detector
+          persist-credentials: false
+      - name: Install the pinned toolchain
+        run: rustup toolchain install
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: ui-dist
+          path: ui/dist
+      - name: Clippy
+        run: cargo clippy --workspace --exclude dbd-ui --all-targets --locked -- -D warnings
+      - name: Restore the OCR models
+        id: models
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ocr-models
+          key: ocr-models-${{ hashFiles('crates/ocr/src/catalog.rs') }}
+      - name: Download the OCR models
+        if: steps.models.outputs.cache-hit != 'true'
+        shell: bash
+        run: >-
+          cargo run --locked -p dbd-ocr --example ocr_test --
+          "$DBD_FIXTURES_DIR/map-name-crop-forgotten-ruins.png" --lang=all "--models-dir=$DBD_OCR_MODELS_DIR"
+      - name: Tests
+        run: cargo test --workspace --exclude dbd-ui --locked
