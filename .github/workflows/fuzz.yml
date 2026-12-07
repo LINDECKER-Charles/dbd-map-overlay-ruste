@@ -1,0 +1,47 @@
+name: fuzz
+
+# ClusterFuzzLite (libFuzzer + AddressSanitizer) on the targets of fuzz/:
+# a pull request touching the fuzzed code fuzzes it for five minutes; a weekly
+# batch run grows the corpus that pull requests start from. A crash fails the
+# job and its reproducer is attached to the run.
+
+on:
+  pull_request:
+    paths:
+      - "crates/core/**"
+      - "crates/services/**"
+      - "fuzz/**"
+      - ".clusterfuzzlite/**"
+      - ".github/workflows/fuzz.yml"
+  schedule:
+    - cron: "41 3 * * 0"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: fuzz-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  fuzz:
+    name: fuzz (${{ github.event_name == 'pull_request' && 'code change' || 'batch' }})
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      # The corpus of earlier runs is kept as workflow artifacts.
+      actions: read
+    steps:
+      - name: Build the fuzzers
+        uses: google/clusterfuzzlite/actions/build_fuzzers@884713a6c30a92e5e8544c39945cd7cb630abcd1 # v1
+        with:
+          language: rust
+          github-token: ${{ github.token }}
+          sanitizer: address
+      - name: Run the fuzzers
+        uses: google/clusterfuzzlite/actions/run_fuzzers@884713a6c30a92e5e8544c39945cd7cb630abcd1 # v1
+        with:
+          github-token: ${{ github.token }}
+          fuzz-seconds: ${{ github.event_name == 'pull_request' && 300 || 1800 }}
+          mode: ${{ github.event_name == 'pull_request' && 'code-change' || 'batch' }}
+          sanitizer: address

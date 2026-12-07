@@ -29,6 +29,8 @@ jobs:
       - name: Install the pinned toolchain
         run: rustup toolchain install
       - run: cargo fmt --all --check
+      - name: Fuzz targets (own workspace)
+        run: cargo fmt --manifest-path fuzz/Cargo.toml --check
 
   ui:
     name: ui (wasm32)

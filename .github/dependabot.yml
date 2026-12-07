@@ -15,7 +15,8 @@ version: 2
 updates:
   # ── Rust workspace ────────────────────────────────────────────────────────
   - package-ecosystem: cargo
-    directory: "/"
+    # The fuzz targets keep their own lockfile.
+    directories: ["/", "/fuzz"]
     schedule:
       interval: weekly
       day: monday
@@ -66,6 +67,18 @@ updates:
     labels: [dependencies]
     commit-message:
       prefix: "chore(deps)"
+
+  # ── ClusterFuzzLite base image (pinned by digest) ─────────────────────────
+  # Rebuilt upstream every day: a monthly bump is enough for a fuzzing image.
+  - package-ecosystem: docker
+    directory: "/.clusterfuzzlite"
+    schedule:
+      interval: monthly
+      time: "05:00"
+      timezone: "Europe/Paris"
+    labels: [ci, dependencies]
+    commit-message:
+      prefix: "ci"
 
   # ── GitHub Actions ────────────────────────────────────────────────────────
   # Highest-value target: the release workflow holds the updater signing key,
