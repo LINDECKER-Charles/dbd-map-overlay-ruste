@@ -1,0 +1,12 @@
+# Blank issues are disabled so every report carries what is needed to reproduce it.
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security vulnerability
+    url: https://github.com/LINDECKER-Charles/dbd-map-overlay-ruste/security/advisories/new
+    about: Privately — never in a public issue. See SECURITY.md.
+  - name: Missing or wrong map image or callout
+    url: https://github.com/LucaFontanot/dbd-map-overlay
+    about: The map catalogue belongs to the original DBD Map Overlay project — contribute it there.
+  - name: Get help
+    url: https://github.com/LINDECKER-Charles/dbd-map-overlay-ruste/blob/main/.github/SUPPORT.md
+    about: What to check first and what to include in a question.

@@ -1,0 +1,57 @@
+name: Bug report
+description: Something does not work as it should.
+title: "[bug] "
+labels: [bug, triage]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report a problem.
+
+        **Security issues go to the [private advisory form](https://github.com/LINDECKER-Charles/dbd-map-overlay-ruste/security/advisories/new), never here.**
+
+        A map that is not detected has its own form: [map not detected](https://github.com/LINDECKER-Charles/dbd-map-overlay-ruste/issues/new?template=map_detection.yml).
+  - type: input
+    id: version
+    attributes:
+      label: App version
+      description: Shown in the app's side navigation.
+      placeholder: 0.1.0
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Windows version
+      description: "`winver` shows it."
+      placeholder: Windows 11 24H2 (26100)
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open Settings → Overlay
+        2. …
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Debug log
+      description: |
+        Settings → General → Debug log → *Save the log*, then drag the file here.
+        It never contains your lobby token, but it does name folders of your profile: redact what you do not want to publish.
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: Screenshots
+      description: Drag images here, especially for overlay position or display problems.

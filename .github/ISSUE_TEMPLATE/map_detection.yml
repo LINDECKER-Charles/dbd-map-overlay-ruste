@@ -1,0 +1,78 @@
+name: Map not detected
+description: Automatic detection missed a map, or picked the wrong one.
+title: "[detection] "
+labels: [detection, triage]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Detection reads the map name on the loading screen with OCR. A **full-resolution screenshot of that screen** is what makes a report actionable.
+
+        A map that is missing from the catalogue (no image at all) belongs to the [original project](https://github.com/LucaFontanot/dbd-map-overlay), which owns the catalogue.
+  - type: input
+    id: version
+    attributes:
+      label: App version
+      description: Shown in the app's side navigation.
+      placeholder: 0.1.0
+    validations:
+      required: true
+  - type: input
+    id: map
+    attributes:
+      label: Map
+      description: The map you were on, as the game names it.
+      placeholder: Coldwind Farm — Rancid Abattoir
+    validations:
+      required: true
+  - type: dropdown
+    id: result
+    attributes:
+      label: What the app did
+      options:
+        - Nothing was detected
+        - The wrong map was shown
+        - The right realm, the wrong map
+    validations:
+      required: true
+  - type: dropdown
+    id: language
+    attributes:
+      label: Game language
+      options:
+        - English
+        - Deutsch
+        - Español
+        - Español (México)
+        - Français
+        - Italiano
+        - 日本語
+        - 한국어
+        - Polski
+        - Português (Brasil)
+        - Русский
+        - ไทย
+        - Türkçe
+        - 简体中文
+        - 繁體中文
+    validations:
+      required: true
+  - type: input
+    id: display
+    attributes:
+      label: Resolution and display mode
+      placeholder: 2560×1440, borderless fullscreen, UI scale 100 %
+    validations:
+      required: true
+  - type: textarea
+    id: screenshot
+    attributes:
+      label: Screenshot of the loading screen
+      description: Full resolution, not cropped. Drag the image here.
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Debug log
+      description: Settings → General → Debug log → *Save the log*, right after the missed detection, then drag the file here.
