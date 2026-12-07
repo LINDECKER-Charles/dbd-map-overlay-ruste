@@ -1,0 +1,18 @@
+[package]
+name = "dbd-core"
+description = "Pure domain of the overlay: map names and matching, catalogue search, overlay geometry, settings and hotkey models, IPC contracts. Builds for wasm32."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+indexmap.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+unicode-normalization.workspace = true
+
+[lints]
+workspace = true
