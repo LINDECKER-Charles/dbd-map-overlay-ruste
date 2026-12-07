@@ -285,6 +285,16 @@ mod tests {
         log.lock().unwrap().clone()
     }
 
+    /// Blocks until `entry` is logged: tests synchronise on what happened, not
+    /// on how long a loaded CI runner takes to start a thread.
+    fn wait_for(log: &Log, entry: &str) {
+        let deadline = Instant::now() + Duration::from_secs(10);
+        while !entries(log).iter().any(|e| e == entry) {
+            assert!(Instant::now() < deadline, "timed out waiting for {entry}");
+            thread::sleep(Duration::from_millis(1));
+        }
+    }
+
     #[test]
     fn dispose_destroys_the_sessions_and_the_next_frame_creates_new_ones() {
         let log = Log::default();
@@ -311,7 +321,7 @@ mod tests {
             let engine = Arc::clone(&engine);
             move || engine.recognize(&pixel())
         });
-        thread::sleep(Duration::from_millis(20));
+        wait_for(&log, "s0:recognize:start");
         engine.dispose();
         reader.join().unwrap().unwrap();
         assert_eq!(entries(&log), ["s0:recognize:start", "s0:recognize:end", "s0:destroy"]);
@@ -320,10 +330,12 @@ mod tests {
     #[test]
     fn dispose_does_not_wait_for_a_model_still_downloading_and_frees_it_on_arrival() {
         let log = Log::default();
+        let (downloading, download_started) = mpsc::channel::<()>();
         let (release, gate) = mpsc::channel::<()>();
         let gate = Mutex::new(gate);
         let factory = FakeFactory {
             before_create: Box::new(move |_, _| {
+                downloading.send(()).ok();
                 gate.lock().unwrap().recv().ok();
                 Ok(())
             }),
@@ -334,7 +346,8 @@ mod tests {
             let engine = Arc::clone(&engine);
             move || engine.prepare("eng", &|_| {})
         });
-        thread::sleep(Duration::from_millis(20));
+        // The slot is registered before the download starts: dispose must find it.
+        download_started.recv().unwrap();
         let started = Instant::now();
         engine.dispose();
         assert!(
@@ -351,7 +364,7 @@ mod tests {
     fn frames_queued_before_dispose_are_dropped_without_creating_sessions() {
         let log = Log::default();
         let engine = Arc::new(Engine::new(FakeFactory {
-            delay: Duration::from_millis(100),
+            delay: Duration::from_millis(400),
             ..FakeFactory::new(&log)
         }));
         engine.prepare("eng", &|_| {}).unwrap();
@@ -360,9 +373,11 @@ mod tests {
             thread::spawn(move || engine.recognize(&pixel()))
         };
         let first = spawn_frame();
-        thread::sleep(Duration::from_millis(20));
+        wait_for(&log, "s0:recognize:start");
         let queued = spawn_frame();
-        thread::sleep(Duration::from_millis(20));
+        // Nothing observable marks the second frame as queued behind the first:
+        // leave it ample time, well inside the first frame's 400 ms.
+        thread::sleep(Duration::from_millis(150));
         engine.dispose();
 
         first.join().unwrap().unwrap();
