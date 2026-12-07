@@ -35,7 +35,7 @@ dbd-capture = { path = "crates/capture" }
 dbd-services = { path = "crates/services" }
 
 anyhow = "1"
-base64 = "0.22"
+base64 = "0.23"
 futures = "0.3"
 image = { version = "0.25", default-features = false, features = ["png", "jpeg", "webp", "gif"] }
 indexmap = { version = "2", features = ["serde"] }
