@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-delete-map-hotkey"
+description = "Enables the delete_map_hotkey command without any pre-configured scope."
+commands.allow = ["delete_map_hotkey"]
+
+[[permission]]
+identifier = "deny-delete-map-hotkey"
+description = "Denies the delete_map_hotkey command without any pre-configured scope."
+commands.deny = ["delete_map_hotkey"]

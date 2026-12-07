@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-toggle-map"
+description = "Enables the toggle_map command without any pre-configured scope."
+commands.allow = ["toggle_map"]
+
+[[permission]]
+identifier = "deny-toggle-map"
+description = "Denies the toggle_map command without any pre-configured scope."
+commands.deny = ["toggle_map"]

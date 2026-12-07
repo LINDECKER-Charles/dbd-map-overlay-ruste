@@ -1,0 +1,69 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "DBD Map Overlay",
+  "mainBinaryName": "dbd-map-overlay",
+  "identifier": "io.github.lindecker-charles.dbd-map-overlay",
+  "build": {
+    "beforeDevCommand": {
+      "script": "trunk serve",
+      "cwd": "../ui",
+      "wait": false
+    },
+    "devUrl": "http://localhost:1420",
+    "beforeBuildCommand": {
+      "script": "trunk build --release --cargo-profile wasm-release",
+      "cwd": "../ui"
+    },
+    "frontendDist": "../ui/dist"
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [],
+    "security": {
+      "csp": {
+        "default-src": "'self'",
+        "script-src": "'self' 'wasm-unsafe-eval'",
+        "style-src": "'self' 'unsafe-inline'",
+        "img-src": "'self' data: blob: dbdimg: http://dbdimg.localhost https://raw.githubusercontent.com https://github.com https://*.githubusercontent.com",
+        "font-src": "'self'",
+        "connect-src": "'self' ipc: http://ipc.localhost"
+      },
+      "freezePrototype": true
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": [
+      "nsis"
+    ],
+    "category": "Game",
+    "shortDescription": "Dead by Daylight map callouts over the game",
+    "longDescription": "Unofficial tool, not affiliated with Behaviour Interactive. Shows the current Dead by Daylight map over the game, detected automatically or picked by hand.",
+    "copyright": "Apache-2.0. Based on DBD Map Overlay by Luca Fontanot.",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "windows": {
+      "webviewInstallMode": {
+        "type": "downloadBootstrapper"
+      },
+      "nsis": {
+        "installMode": "currentUser",
+        "languages": [
+          "French",
+          "English"
+        ],
+        "displayLanguageSelector": false
+      }
+    },
+    "linux": {
+      "deb": {
+        "section": "games"
+      }
+    }
+  }
+}

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-overlay-report"
+description = "Enables the overlay_report command without any pre-configured scope."
+commands.allow = ["overlay_report"]
+
+[[permission]]
+identifier = "deny-overlay-report"
+description = "Denies the overlay_report command without any pre-configured scope."
+commands.deny = ["overlay_report"]

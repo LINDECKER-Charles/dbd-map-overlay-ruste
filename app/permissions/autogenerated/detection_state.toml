@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-detection-state"
+description = "Enables the detection_state command without any pre-configured scope."
+commands.allow = ["detection_state"]
+
+[[permission]]
+identifier = "deny-detection-state"
+description = "Denies the detection_state command without any pre-configured scope."
+commands.deny = ["detection_state"]

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-set-gallery-creator"
+description = "Enables the set_gallery_creator command without any pre-configured scope."
+commands.allow = ["set_gallery_creator"]
+
+[[permission]]
+identifier = "deny-set-gallery-creator"
+description = "Denies the set_gallery_creator command without any pre-configured scope."
+commands.deny = ["set_gallery_creator"]

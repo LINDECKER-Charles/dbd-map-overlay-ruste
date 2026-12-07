@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-lobby-state"
+description = "Enables the lobby_state command without any pre-configured scope."
+commands.allow = ["lobby_state"]
+
+[[permission]]
+identifier = "deny-lobby-state"
+description = "Denies the lobby_state command without any pre-configured scope."
+commands.deny = ["lobby_state"]

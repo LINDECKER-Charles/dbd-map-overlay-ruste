@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-hotkeys-state"
+description = "Enables the hotkeys_state command without any pre-configured scope."
+commands.allow = ["hotkeys_state"]
+
+[[permission]]
+identifier = "deny-hotkeys-state"
+description = "Denies the hotkeys_state command without any pre-configured scope."
+commands.deny = ["hotkeys_state"]

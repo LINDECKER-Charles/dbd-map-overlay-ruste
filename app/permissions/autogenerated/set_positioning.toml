@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-set-positioning"
+description = "Enables the set_positioning command without any pre-configured scope."
+commands.allow = ["set_positioning"]
+
+[[permission]]
+identifier = "deny-set-positioning"
+description = "Denies the set_positioning command without any pre-configured scope."
+commands.deny = ["set_positioning"]
