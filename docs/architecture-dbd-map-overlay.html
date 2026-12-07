@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>DBD Map Overlay — Architecture et technologies</title>
+<style>
+  @page { size: A4 landscape; margin: 11mm 12mm 12mm 12mm; }
+  * { box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { margin: 0; font-family: "Segoe UI", system-ui, sans-serif; color: #1c2433; font-size: 9.6pt; line-height: 1.4; }
+  .page { page-break-after: always; break-after: page; }
+  .page:last-child { page-break-after: auto; break-after: auto; }
+  header.doc { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 2px solid #23395d; padding-bottom: 4px; margin-bottom: 8px; }
+  header.doc h1 { font-size: 16pt; margin: 0; color: #23395d; letter-spacing: .2px; }
+  header.doc .meta { font-size: 8.5pt; color: #5b6678; }
+  h2 { font-size: 12.5pt; color: #23395d; margin: 0 0 6px; }
+  h3 { font-size: 10.5pt; color: #23395d; margin: 10px 0 4px; }
+  p { margin: 0 0 6px; }
+  code { font-family: Consolas, "Cascadia Mono", monospace; font-size: 8.6pt; background: #eef2f8; padding: 0 3px; border-radius: 3px; }
+  svg { display: block; width: 100%; height: auto; }
+  svg.diagram { width: auto; height: 160mm; margin: 0 auto; }
+  svg text { font-family: "Segoe UI", system-ui, sans-serif; }
+  svg .mono { font-family: Consolas, "Cascadia Mono", monospace; }
+  .legend { display: flex; gap: 16px; font-size: 8pt; color: #4a5568; margin-top: 4px; }
+  .legend span::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; border: 1px solid var(--b); background: var(--f); }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  ol, ul { margin: 0 0 6px; padding-left: 18px; }
+  li { margin-bottom: 3px; }
+  table { width: 100%; border-collapse: collapse; font-size: 8.9pt; }
+  th, td { text-align: left; vertical-align: top; padding: 4px 7px; border-bottom: 1px solid #dde3ec; }
+  th { background: #23395d; color: #fff; font-weight: 600; }
+  tr:nth-child(even) td { background: #f6f8fb; }
+  td:first-child { font-weight: 600; white-space: nowrap; color: #23395d; width: 17%; }
+  td:nth-child(3) { color: #4a5568; width: 40%; }
+  .note { border-left: 3px solid #c98a1a; background: #fff8ea; padding: 6px 9px; margin-bottom: 7px; border-radius: 0 4px 4px 0; }
+  .note b { color: #7a4f00; }
+  footer.src { font-size: 7.8pt; color: #7a8496; margin-top: 6px; }
+</style>
+</head>
+<body>
+
+<!-- ============================ PAGE 1 : SCHÉMA ============================ -->
+<section class="page">
+  <header class="doc">
+    <h1>DBD Map Overlay — Architecture applicative</h1>
+    <div class="meta">github.com/LucaFontanot/dbd-map-overlay · v1.7.2 · Electron desktop (Windows / Linux)</div>
+  </header>
+
+  <svg class="diagram" viewBox="0 0 1100 700" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0,0 L10,5 L0,10 z" fill="#3d4a5f"/>
+      </marker>
+      <style>
+        .grp  { rx: 9; }
+        .box  { fill: #fff; stroke: #8fa3c4; stroke-width: 1; rx: 5; }
+        .dbox { fill: #fff; stroke: #4d9a8f; stroke-width: 1; rx: 5; }
+        .rbox { fill: #fff; stroke: #8a72b8; stroke-width: 1; rx: 5; }
+        .ext  { fill: #f4f4f5; stroke: #7d8592; stroke-width: 1; stroke-dasharray: 4 3; rx: 5; }
+        .t    { font-size: 11px; fill: #1c2433; }
+        .tb   { font-size: 11px; font-weight: 600; fill: #1c2433; }
+        .ts   { font-size: 9.5px; fill: #4a5568; }
+        .lbl  { font-size: 11.5px; font-weight: 700; letter-spacing: .6px; }
+        .arr  { stroke: #3d4a5f; stroke-width: 1.3; fill: none; marker-end: url(#a); }
+        .arr2 { stroke: #3d4a5f; stroke-width: 1.3; fill: none; marker-end: url(#a); marker-start: url(#a); }
+        .al   { font-size: 9px; fill: #3d4a5f; font-style: italic; }
+      </style>
+    </defs>
+
+    <!-- ===== MAIN PROCESS ===== -->
+    <rect x="10" y="10" width="800" height="465" rx="9" fill="#eef3fa" stroke="#3b5b92" stroke-width="1.5"/>
+    <text x="24" y="31" class="lbl" fill="#23395d">MAIN PROCESS · Node.js, CommonJS non bundlé</text>
+
+    <rect x="25" y="42" width="770" height="38" class="box" fill="#dfe8f6"/>
+    <text x="37" y="58" class="tb">index.js — composition root</text>
+    <text x="37" y="72" class="ts">Wayland détecté → respawn --ozone-platform=x11 · requestSingleInstanceLock · capture console (logs) · instancie et câble tous les modules · second-instance(show-map=…)</text>
+
+    <!-- Fenêtres -->
+    <rect x="25" y="92" width="200" height="180" rx="7" fill="#e3ebf7" stroke="#8fa3c4"/>
+    <text x="35" y="108" class="lbl" fill="#3b5b92" style="font-size:10px">FENÊTRES</text>
+    <rect x="35" y="115" width="180" height="30" class="box"/>
+    <text x="43" y="128" class="tb">MainWindow</text><text x="43" y="140" class="ts">hub IPC · applyMapChange · setBounds</text>
+    <rect x="35" y="151" width="180" height="30" class="box"/>
+    <text x="43" y="164" class="tb">OverlayWindow</text><text x="43" y="176" class="ts">transparente · always-on-top</text>
+    <rect x="35" y="187" width="180" height="30" class="box"/>
+    <text x="43" y="200" class="tb">ObsWindow</text><text x="43" y="212" class="ts">opaque · rejoue la dernière carte</text>
+    <rect x="35" y="223" width="180" height="30" class="box"/>
+    <text x="43" y="236" class="tb">TrayController</text><text x="43" y="248" class="ts">icône et menu système</text>
+
+    <!-- Services -->
+    <rect x="240" y="92" width="555" height="180" rx="7" fill="#e3ebf7" stroke="#8fa3c4"/>
+    <text x="250" y="108" class="lbl" fill="#3b5b92" style="font-size:10px">SERVICES</text>
+    <rect x="250" y="113" width="250" height="28" class="box"/>
+    <text x="258" y="125" class="tb">Settings</text><text x="258" y="136" class="ts">settings-app.json · EventEmitter · debounce 250 ms</text>
+    <rect x="250" y="144.5" width="250" height="28" class="box"/>
+    <text x="258" y="156.5" class="tb">Hotkeys</text><text x="258" y="167.5" class="ts">globalShortcut · changement de carte · F8 détection</text>
+    <rect x="250" y="176" width="250" height="28" class="box"/>
+    <text x="258" y="188" class="tb">UserData</text><text x="258" y="199" class="ts">fichiers cartes (safeJoin) · protocole dbd-img://</text>
+    <rect x="250" y="207.5" width="250" height="28" class="box"/>
+    <text x="258" y="219.5" class="tb">Logs</text><text x="258" y="230.5" class="ts">ring buffer console · export vers Téléchargements</text>
+    <rect x="250" y="239" width="250" height="28" class="box" fill="#f7f9fc"/>
+    <text x="258" y="251" class="tb">Modules purs partagés</text><text x="258" y="262" class="ts">map-match.js · overlay-position.js · src/shared</text>
+
+    <rect x="515" y="113" width="270" height="28" class="box"/>
+    <text x="523" y="125" class="tb">API (lobby)</text><text x="523" y="136" class="ts">axios · proof-of-work SHA-256 · token gardé dans main</text>
+    <rect x="515" y="144.5" width="270" height="28" class="box"/>
+    <text x="523" y="156.5" class="tb">PhotoSync</text><text x="523" y="167.5" class="ts">images.json · vérif. md5 · 4 téléchargements parallèles</text>
+    <rect x="515" y="176" width="270" height="28" class="box"/>
+    <text x="523" y="188" class="tb">Docs</text><text x="523" y="199" class="ts">FAQ / CHANGELOG / CREDITS en Markdown · cache 10 min</text>
+    <rect x="515" y="207.5" width="270" height="28" class="box"/>
+    <text x="523" y="219.5" class="tb">autoUpdater</text><text x="523" y="230.5" class="ts">electron-updater (porté par MainWindow)</text>
+    <rect x="515" y="239" width="270" height="28" class="box"/>
+    <text x="523" y="251" class="tb">StreamDeck</text><text x="523" y="262" class="ts">génère les pages JSON StreamController</text>
+
+    <!-- Détection -->
+    <rect x="25" y="287" width="770" height="175" rx="7" fill="#e2f2ef" stroke="#4d9a8f"/>
+    <text x="35" y="303" class="lbl" fill="#2c6e65" style="font-size:10px">DÉTECTION DE CARTE · OCR (le flux va de droite à gauche)</text>
+
+    <rect x="665" y="315" width="120" height="60" class="dbox"/>
+    <text x="673" y="332" class="tb">Capture</text>
+    <text x="673" y="346" class="ts">node-screenshots</text>
+    <text x="673" y="359" class="ts">frames RGBA brutes</text>
+
+    <rect x="530" y="315" width="115" height="60" class="dbox"/>
+    <text x="538" y="332" class="tb">frame.js</text>
+    <text x="538" y="346" class="ts">crop de la ROI + RGB</text>
+    <text x="538" y="359" class="ts">sharp (libvips)</text>
+
+    <rect x="345" y="315" width="165" height="60" class="dbox"/>
+    <text x="353" y="332" class="tb">OcrService → OcrEngine</text>
+    <text x="353" y="346" class="ts">worker_threads ▸ ocr-worker</text>
+    <text x="353" y="359" class="ts">PaddleOCR + onnxruntime-node</text>
+
+    <rect x="190" y="315" width="135" height="60" class="dbox"/>
+    <text x="198" y="332" class="tb">OcrMatcher</text>
+    <text x="198" y="346" class="ts">map-match.js (fuzzy)</text>
+    <text x="198" y="359" class="ts">RealmCatalog · Fallback</text>
+
+    <rect x="35" y="315" width="135" height="60" class="dbox" fill="#f3fbf9"/>
+    <text x="43" y="332" class="tb">MapDetector</text>
+    <text x="43" y="346" class="ts">StateMachine (auto)</text>
+    <text x="43" y="359" class="ts">KeybindDetector (F8)</text>
+
+    <path d="M665,345 L647,345" class="arr"/>
+    <path d="M530,345 L512,345" class="arr"/>
+    <path d="M345,345 L327,345" class="arr"/>
+    <path d="M190,345 L172,345" class="arr"/>
+
+    <rect x="190" y="392" width="135" height="58" class="dbox"/>
+    <text x="198" y="408" class="tb">Heuristiques écran</text>
+    <text x="198" y="421" class="ts">ScreenState · rois.js</text>
+    <text x="198" y="433" class="ts">LobbyClassifier</text>
+    <text x="198" y="445" class="ts">EndgameDetector</text>
+    <path d="M190,420 L150,420 L150,377" class="arr"/>
+
+    <rect x="345" y="392" width="300" height="58" class="dbox"/>
+    <text x="353" y="408" class="tb">ModelStore / ModelCatalog</text>
+    <text x="353" y="421" class="ts">téléchargement et validation des modèles ONNX + dict.txt</text>
+    <text x="353" y="433" class="ts">&lt;userData&gt;/ocr-models · 1 modèle det + 1 rec par écriture</text>
+    <path d="M430,392 L430,377" class="arr"/>
+
+    <!-- show-map-command -->
+    <path d="M100,375 L100,550" class="arr"/>
+    <text x="106" y="471" class="al">show-map-command → renderer</text>
+
+    <!-- ===== EXTERNES ===== -->
+    <text x="840" y="31" class="lbl" fill="#5b6370">EXTERNE</text>
+    <rect x="840" y="113" width="250" height="28" class="ext"/>
+    <text x="848" y="125" class="tb">dbdmap.lucaservers.com</text><text x="848" y="136" class="ts">/api/register · challange · createLobby…</text>
+    <rect x="840" y="144.5" width="250" height="28" class="ext"/>
+    <text x="848" y="156.5" class="tb">GitHub raw · generated-pictures</text><text x="848" y="167.5" class="ts">images.json + maps/&lt;Créateur&gt;/&lt;Realm&gt;/</text>
+    <rect x="840" y="176" width="250" height="28" class="ext"/>
+    <text x="848" y="188" class="tb">GitHub raw · master</text><text x="848" y="199" class="ts">documents Markdown</text>
+    <rect x="840" y="207.5" width="250" height="28" class="ext"/>
+    <text x="848" y="219.5" class="tb">GitHub Releases</text><text x="848" y="230.5" class="ts">latest.yml · installeurs</text>
+    <rect x="840" y="239" width="250" height="28" class="ext"/>
+    <text x="848" y="251" class="tb">StreamController (flatpak)</text><text x="848" y="262" class="ts">bouton → 2e instance « show-map=… »</text>
+
+    <path d="M785,127 L838,127" class="arr2"/>
+    <path d="M785,158.5 L838,158.5" class="arr"/>
+    <path d="M785,190 L838,190" class="arr"/>
+    <path d="M785,221.5 L838,221.5" class="arr"/>
+    <path d="M785,253 L838,253" class="arr2"/>
+
+    <rect x="840" y="331" width="250" height="28" class="ext"/>
+    <text x="848" y="343" class="tb">Écran du jeu Dead by Daylight</text><text x="848" y="354" class="ts">fenêtre capturée en continu ou sur F8</text>
+    <path d="M840,345 L787,345" class="arr"/>
+
+    <rect x="840" y="407" width="250" height="28" class="ext"/>
+    <text x="848" y="419" class="tb">Hébergeurs des modèles OCR</text><text x="848" y="430" class="ts">mirror → HuggingFace → CDN PaddlePaddle</text>
+    <path d="M840,421 L647,421" class="arr"/>
+
+    <!-- ===== IPC ===== -->
+    <rect x="10" y="487" width="800" height="28" rx="5" fill="#fff1cf" stroke="#c98a1a"/>
+    <text x="22" y="505" class="t"><tspan font-weight="700" fill="#7a4f00">IPC</tspan>  ipcMain.handle / on  ⇄  contextBridge — preload.js → window.dbd {invoke, send, on} (canaux en liste blanche)  ·  overlay-preload.js → window.overlay</text>
+
+    <!-- ===== RENDERERS ===== -->
+    <rect x="10" y="527" width="800" height="163" rx="9" fill="#f1ecf8" stroke="#6f55a6" stroke-width="1.5"/>
+    <text x="24" y="545" class="lbl" fill="#4f3a86">RENDERERS · Chromium sandbox · contextIsolation · CSP connect-src 'self' · bundlés par Vite</text>
+
+    <rect x="25" y="552" width="480" height="128" class="rbox"/>
+    <text x="37" y="570" class="tb">index.html — fenêtre principale (Vue 3 + Vuetify 3)</text>
+    <text x="37" y="590" class="t" font-weight="600">Vues</text>
+    <text x="100" y="590" class="ts">MapsView · LobbyView · CustomMapsView · DocView · SettingsView</text>
+    <text x="100" y="603" class="ts">onglets : General · Detection · Overlay · Hotkeys · StreamDeck</text>
+    <text x="37" y="623" class="t" font-weight="600">Services</text>
+    <text x="100" y="623" class="ts">settings · catalog (index, recherche fuzzy, miniatures WebP 480 px)</text>
+    <text x="100" y="636" class="ts">player (sendMap, état overlay) · lobby · detection · hotkeys · ui</text>
+    <text x="100" y="649" class="ts">markdown (marked + DOMPurify) · bridge (window.dbd) · logger</text>
+    <text x="37" y="670" class="ts" font-style="italic">player.sendMap → IPC map-change (chemin ou base64) → MainWindow lit le fichier → bytes vers overlay et OBS</text>
+
+    <rect x="520" y="552" width="135" height="128" class="rbox"/>
+    <text x="530" y="570" class="tb">overlay.html</text>
+    <text x="530" y="588" class="ts">overlay/overlay.js</text>
+    <text x="530" y="601" class="ts">JS vanilla</text>
+    <text x="530" y="614" class="ts">opacité · rotation</text>
+    <text x="530" y="627" class="ts">alignement sur le bord</text>
+
+    <rect x="665" y="552" width="130" height="128" class="rbox"/>
+    <text x="675" y="570" class="tb">obs.html</text>
+    <text x="675" y="588" class="ts">même overlay.js</text>
+    <text x="675" y="601" class="ts">fond opaque pour</text>
+    <text x="675" y="614" class="ts">la capture OBS</text>
+
+    <rect x="840" y="600" width="250" height="28" class="ext"/>
+    <text x="848" y="612" class="tb">OBS Studio</text><text x="848" y="623" class="ts">capture de la fenêtre OBS</text>
+    <path d="M795,614 L838,614" class="arr"/>
+
+    <rect x="840" y="527" width="250" height="60" rx="5" fill="#fff" stroke="#c9d1dd"/>
+    <text x="848" y="544" class="tb" style="font-size:10px">CI · GitHub Actions</text>
+    <text x="848" y="558" class="ts">push master → picture-hash.js → images.json</text>
+    <text x="848" y="570" class="ts">→ force-push branche generated-pictures</text>
+    <text x="848" y="582" class="ts">Release : manuelle (electron-builder --publish)</text>
+  </svg>
+
+  <div class="legend">
+    <span style="--f:#eef3fa;--b:#3b5b92">Main process</span>
+    <span style="--f:#e2f2ef;--b:#4d9a8f">Pipeline de détection</span>
+    <span style="--f:#fff1cf;--b:#c98a1a">Frontière IPC</span>
+    <span style="--f:#f1ecf8;--b:#6f55a6">Renderers (non fiables)</span>
+    <span style="--f:#f4f4f5;--b:#7d8592">Système ou service externe</span>
+  </div>
+</section>
+
+<!-- ============================ PAGE 2 : FLUX ============================ -->
+<section class="page">
+  <header class="doc">
+    <h1>Flux principaux</h1>
+    <div class="meta">Détection · changement de carte · synchronisation · sécurité</div>
+  </header>
+
+  <h2>Machine à états de la détection automatique</h2>
+  <svg viewBox="0 0 1100 215" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0,0 L10,5 L0,10 z" fill="#2c6e65"/>
+      </marker>
+      <style>
+        .st  { fill: #e2f2ef; stroke: #2c6e65; stroke-width: 1.6; rx: 22; }
+        .stn { font-size: 15px; font-weight: 700; fill: #1d4c46; }
+        .sts { font-size: 10px; fill: #3f5f5a; }
+        .tr  { stroke: #2c6e65; stroke-width: 1.4; fill: none; marker-end: url(#b); }
+        .trl { font-size: 10.5px; fill: #1c2433; }
+        .trs { font-size: 10.5px; fill: #5b6678; }
+      </style>
+    </defs>
+    <rect x="20" y="70" width="210" height="64" class="st"/>
+    <text x="125" y="98" text-anchor="middle" class="stn">IDLE</text>
+    <text x="125" y="116" text-anchor="middle" class="sts">lobby · détecte lobby custom</text>
+
+    <rect x="445" y="70" width="210" height="64" class="st"/>
+    <text x="550" y="98" text-anchor="middle" class="stn">HUNTING</text>
+    <text x="550" y="116" text-anchor="middle" class="sts">OCR du titre de la carte</text>
+
+    <rect x="870" y="70" width="210" height="64" class="st"/>
+    <text x="975" y="98" text-anchor="middle" class="stn">MATCH_ACTIVE</text>
+    <text x="975" y="116" text-anchor="middle" class="sts">carte affichée dans l'overlay</text>
+
+    <path d="M230,95 L443,95" class="tr"/>
+    <text x="337" y="80" text-anchor="middle" class="trl">barre de chargement vue</text>
+    <text x="337" y="92" text-anchor="middle" class="trs">2 ticks consécutifs (barConfirmTicks)</text>
+
+    <path d="M655,95 L868,95" class="tr"/>
+    <text x="762" y="68" text-anchor="middle" class="trl">2 lectures OCR concordantes</text>
+    <text x="762" y="80" text-anchor="middle" class="trs">ou timeout 120 s · ou lobby custom</text>
+    <text x="762" y="92" text-anchor="middle" class="trs">sans detectInCustoms</text>
+
+    <path d="M975,134 L975,175 L550,175 L550,136" class="tr"/>
+    <text x="762" y="168" text-anchor="middle" class="trl">nouvel écran de chargement (fin de match manquée)</text>
+
+    <path d="M1000,134 L1000,200 L125,200 L125,136" class="tr"/>
+    <text x="560" y="196" text-anchor="middle" class="trl">écran de fin « CONTINUE » lu par OCR — uniquement si endgameDetection (opt-in, désactivé par défaut)</text>
+
+    <text x="20" y="22" class="trs">L'OCR ne tourne que pendant 20 s après la dernière apparition de la barre de chargement (le titre s'affiche après le chargement, jamais pendant).</text>
+    <text x="20" y="36" class="trs">Après une recherche sans résultat, la suivante lit toutes les secondes (backoff). Un identifiant de génération empêche un OCR tardif d'une boucle arrêtée de déclencher un callback.</text>
+    <text x="20" y="50" class="trs">Mode keybind : pas de boucle en arrière-plan. F8 lance une rafale OCR toutes les 400 ms pendant 8 s au plus ; la première correspondance gagne.</text>
+  </svg>
+
+  <div class="cols" style="margin-top:8px">
+    <div>
+      <h3>Changement de carte (choix manuel)</h3>
+      <ol>
+        <li>Le renderer choisit une carte : <code>player.sendMap</code>.</li>
+        <li>IPC <code>map-change</code> avec un chemin de fichier ou du base64.</li>
+        <li><code>MainWindow</code> lit le fichier via <code>safeJoin</code> ; les requêtes périmées sont ignorées grâce à un compteur.</li>
+        <li>Calcul de la taille après rotation, puis un seul <code>setBounds</code> de l'overlay.</li>
+        <li>Les bytes bruts (<code>Uint8Array</code>) partent vers les fenêtres overlay et OBS.</li>
+      </ol>
+      <h3>Canaux de choix de carte</h3>
+      <ul>
+        <li><code>show-map-command</code> : choix du détecteur (<code>fromDetector: true</code>, le détecteur continue).</li>
+        <li><code>external-map-command</code> : Stream Deck ou 2<sup>e</sup> instance <code>show-map=</code> (choix utilisateur).</li>
+        <li>Clé de carte : <code>Créateur/Realm/Carte</code>, résolue par <code>findClosestMapMatch</code> (accents, apostrophes, « The », étages, suffixes).</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Synchronisation du catalogue</h3>
+      <ul>
+        <li>Au démarrage, le renderer appelle <code>maps-sync</code> ; <code>PhotoSync</code> compare <code>images.json</code> aux md5 locaux (cache par taille et mtime).</li>
+        <li>Écriture en <code>.part</code> puis renommage ; un catalogue vide ou illisible ne supprime jamais de carte locale.</li>
+        <li>Ensuite <code>mapDetector.reloadRealms()</code>, pour que les realms soient connus dès le premier lancement.</li>
+        <li>Miniatures générées dans le renderer : <code>createImageBitmap</code> → WebP 480 px → object URL.</li>
+      </ul>
+      <h3>Modèle de sécurité</h3>
+      <ul>
+        <li>Renderers considérés comme non fiables : <code>sandbox</code>, <code>contextIsolation</code>, pas de <code>nodeIntegration</code>, CSP.</li>
+        <li>Tout appel réseau passe par le main ; le token API n'en sort jamais et les logs sont expurgés (<code>redact()</code>).</li>
+        <li>Chaque canal IPC est en liste blanche dans le preload et ses arguments sont validés dans le main.</li>
+        <li><code>lockDownWebContents</code> : navigation bloquée, <code>window.open</code> limité à <code>openExternal</code> en http(s).</li>
+        <li>Réglages : le renderer n'écrit qu'une clé à la fois, parmi <code>RENDERER_WRITABLE</code>.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ PAGE 3 : TECHNOS ============================ -->
+<section class="page">
+  <header class="doc">
+    <h1>Technologies utilisées</h1>
+    <div class="meta">Versions relevées dans package.json, .nvmrc et vite.config.mjs</div>
+  </header>
+
+  <table>
+    <thead><tr><th>Couche</th><th>Technologie</th><th>Rôle dans l'application</th></tr></thead>
+    <tbody>
+      <tr><td>Runtime</td><td><b>Electron 40</b> (Chromium + Node.js) ; Node ≥ 20.19, <code>.nvmrc</code> = 24</td><td>App desktop multi-fenêtres, Windows et Linux</td></tr>
+      <tr><td>Langage</td><td>JavaScript, sans TypeScript</td><td>Main en CommonJS non bundlé ; renderer en ES modules</td></tr>
+      <tr><td>Main process</td><td>Node.js : <code>worker_threads</code>, <code>crypto</code>, <code>child_process</code></td><td>Worker OCR, proof-of-work SHA-256, respawn X11 sous Wayland</td></tr>
+      <tr><td>Frontend</td><td><b>Vue 3.5</b> (SFC), <b>Vuetify 3</b>, <code>@mdi/font</code></td><td>Fenêtre principale : galerie, lobby, réglages, docs</td></tr>
+      <tr><td>Markdown</td><td><code>marked</code> + <code>DOMPurify</code></td><td>Rendu sûr des docs distantes (seul <code>v-html</code> de l'app)</td></tr>
+      <tr><td>Build front</td><td><b>Vite 6</b>, <code>@vitejs/plugin-vue</code>, <code>vite-plugin-vuetify</code></td><td>Build multi-page (index, overlay, obs) vers <code>out/renderer</code>, cible chrome130</td></tr>
+      <tr><td>OCR</td><td><b>PaddleOCR</b> (PP-OCRv5, ONNX) via <code>paddleocr</code> + <b>onnxruntime-node</b> 1.30</td><td>Lecture du nom de carte, inférence CPU dans un worker thread</td></tr>
+      <tr><td>Traitement d'image</td><td><b>sharp</b> 0.34 (libvips), <code>image-size</code></td><td>Crop des ROI, validation des PNG personnalisés (≤ 20 Mo)</td></tr>
+      <tr><td>Capture d'écran</td><td><b>node-screenshots</b> (addon natif)</td><td>Frames RGBA de la fenêtre du jeu</td></tr>
+      <tr><td>HTTP</td><td><b>axios</b></td><td>API de lobby, synchronisation des cartes, docs, téléchargement des modèles</td></tr>
+      <tr><td>Formats</td><td><code>js-yaml</code>, JSON</td><td>Dictionnaire OCR lu dans <code>inference.yml</code> ; réglages en JSON</td></tr>
+      <tr><td>Mise à jour</td><td><b>electron-updater</b></td><td>Auto-update depuis GitHub Releases</td></tr>
+      <tr><td>Packaging</td><td><b>electron-builder 26</b></td><td>NSIS et portable (Windows) ; deb, rpm, AppImage (Linux) ; binaires natifs hors asar</td></tr>
+      <tr><td>Tests</td><td><code>node --test</code> (runner natif) + fixtures d'images</td><td>Détecteur, OCR, matching, positionnement de l'overlay</td></tr>
+      <tr><td>Outils dev</td><td>Scripts <code>ocr-test</code>, <code>detector-test</code>, <code>fetch-ocr-models</code>, <code>prebuild.sh</code></td><td>OCR hors Electron, test du détecteur de bout en bout, miroir des modèles</td></tr>
+      <tr><td>CI</td><td>GitHub Actions</td><td><code>images-deploy.yml</code> (manifeste md5 des cartes) ; workflow de release désactivé</td></tr>
+      <tr><td>Paquets</td><td>Yarn Berry</td><td>Gestion des dépendances</td></tr>
+      <tr><td>i18n</td><td>15 fichiers JSON (<code>src/i18n</code>)</td><td>Noms des cartes par langue ; textes de l'UI codés en dur</td></tr>
+      <tr><td>Backend externe</td><td><code>dbdmap.lucaservers.com</code></td><td>Lobbies partagés ; serveur absent de ce dépôt</td></tr>
+      <tr><td>Intégrations</td><td>OBS Studio, StreamController (Stream Deck sous Linux)</td><td>Fenêtre dédiée à la capture ; pages de boutons générées</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ============================ PAGE 4 : POINTS D'ATTENTION ============================ -->
+<section class="page">
+  <header class="doc">
+    <h1>Points d'attention</h1>
+    <div class="meta">Contraintes et dettes à connaître avant une évolution ou une réécriture</div>
+  </header>
+
+  <div class="note"><b>Le cœur métier est le détecteur, pas l'UI.</b> Machine à états, réglages de coût CPU (fenêtre OCR de 20 s, confirmation de la barre sur 2 ticks, backoff), gestion des faux positifs (barres de réparation ou de soin dans les scènes sombres) et cas de nommage des realms (<code>Disturbed Ward</code> est une carte, pas un realm). <code>AGENTS.md</code> documente ces choix en détail ; c'est la meilleure spec disponible.</div>
+
+  <div class="note"><b>sharp sous Electron sur Linux est instable.</b> L'addon lie GLib de façon non versionnée et se retrouve sur celle de Chromium, alors que libvips utilise sa copie embarquée. Résultat : des assertions <code>G_IS_OBJECT</code> en rafale, puis un SIGTRAP sous charge. La génération des miniatures a déjà été déplacée vers le renderer ; le crop OCR (<code>frame.js</code>, <code>screen-state.js</code>) reste à migrer.</div>
+
+  <div class="note"><b>Packaging lourd et fragile.</b> <code>onnxruntime-node</code> pèse environ 548 Mo toutes plateformes confondues. Le tri repose sur des exclusions de chemins littéraux dans <code>build.files</code>, car les macros <code>${os}</code>/<code>${arch}</code> se résolvent sur l'hôte et vidaient le paquet Windows.</div>
+
+  <div class="note"><b>Hébergement des modèles OCR.</b> Ordre imposé : miroir, puis HuggingFace, puis le CDN PaddlePaddle. Ce dernier, hébergé en Chine, voit sa poignée de main TLS abandonnée par Node sur certains réseaux, ce qui bloque la détection au premier lancement. Un test verrouille cet ordre.</div>
+
+  <div class="note"><b>Contrats à préserver.</b> Format de clé <code>Créateur/Realm/Carte</code> ; manifeste <code>images.json</code> (md5) de la branche <code>generated-pictures</code> ; API de lobby (register, challenge PoW, token) ; arguments <code>show-map=</code> passés par le Stream Deck ; codes de langue hérités de Tesseract dans le réglage <code>ocrLanguage</code>.</div>
+
+  <div class="note"><b>Spécificités Linux et Wayland.</b> Respawn forcé en X11 ; un seul <code>setBounds</code>, car <code>setSize</code> + <code>setPosition</code> fait grossir la fenêtre en mise à l'échelle fractionnaire ; zone de placement adaptée au multi-écran, à cause de <code>_NET_WORKAREA</code> (issue #32).</div>
+
+  <footer class="src">Source : analyse du dépôt LucaFontanot/dbd-map-overlay (branche par défaut, clone du 07/12/2026) — index.js, src/core/**, src/renderer/**, package.json, vite.config.mjs, AGENTS.md, .github/workflows.</footer>
+</section>
+
+</body>
+</html>
