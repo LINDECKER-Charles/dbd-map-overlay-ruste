@@ -3,3 +3,4 @@
 /app/gen/
 /app/vcredist/
 *.ses
+/.tauri/

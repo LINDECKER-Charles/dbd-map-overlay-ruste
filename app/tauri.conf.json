@@ -31,6 +31,14 @@
       "freezePrototype": true
     }
   },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDRCRDY2OUQ5QkY1MzNBOEYKUldTUE9sTy8yV25XUzE2dTVudGV5MTFjNmF0V2FlTlVteXlmeEJtVjNZMXZuc25GQmtjcmhjQUIK",
+      "endpoints": [
+        "https://github.com/LINDECKER-Charles/dbd-map-overlay-ruste/releases/latest/download/latest.json"
+      ]
+    }
+  },
   "bundle": {
     "active": true,
     "targets": [
