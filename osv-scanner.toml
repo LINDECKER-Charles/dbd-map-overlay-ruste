@@ -1,0 +1,25 @@
+# Advisories that OSV-Scanner (and so OpenSSF Scorecard) reports on Cargo.lock
+# but that are not vulnerabilities of the shipped app. All five are RustSec
+# "unmaintained" notices with no known flaw; cargo-deny (deny.toml) keeps
+# watching unmaintained crates that the workspace depends on directly.
+# Re-check an entry whenever the crate that pulls it in is updated.
+
+[[IgnoredVulns]]
+id = "RUSTSEC-2026-0543"
+reason = "chrono is unmaintained. Only an optional dependency of serde_with, never enabled: `cargo tree -i chrono` is empty on every target."
+
+[[IgnoredVulns]]
+id = "RUSTSEC-2024-0436"
+reason = "paste is unmaintained. Compile-time proc-macro of leptos (UI, wasm32): no code of it runs in the app."
+
+[[IgnoredVulns]]
+id = "RUSTSEC-2026-0370"
+reason = "zvariant is unmaintained (merged into zbus 6). Pulled by zbus 5 through tauri-plugin-opener and tauri-plugin-single-instance on Linux/BSD only; the app ships for Windows, where it is not compiled."
+
+[[IgnoredVulns]]
+id = "RUSTSEC-2026-0371"
+reason = "zbus_names is unmaintained (merged into zbus 6). Same path as zvariant: Linux/BSD only, not compiled for Windows."
+
+[[IgnoredVulns]]
+id = "RUSTSEC-2026-0372"
+reason = "zvariant_derive is unmaintained (merged into zbus 6). Same path as zvariant: Linux/BSD only, not compiled for Windows."
