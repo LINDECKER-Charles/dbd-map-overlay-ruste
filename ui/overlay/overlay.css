@@ -1,0 +1,9 @@
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 100%; height: 100%; overflow: hidden; background: transparent; user-select: none; }
+::-webkit-scrollbar { display: none; }
+body { display: flex; justify-content: center; align-items: center; }
+body.obs { background: #00ff00; }
+#frame { display: flex; justify-content: center; align-items: center; flex: none; }
+#map { display: block; flex: none; transform-origin: center; pointer-events: none; }
+#map[hidden] { display: none; }
+body.positioning { cursor: move; outline: 2px dashed #cc0000; outline-offset: -2px; }

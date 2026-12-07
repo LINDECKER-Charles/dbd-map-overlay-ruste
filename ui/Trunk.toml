@@ -1,0 +1,12 @@
+[build]
+target = "index.html"
+dist = "dist"
+
+[serve]
+port = 1420
+open = false
+# Tauri rebuilds the backend on its own changes; only the UI is watched here.
+ws_protocol = "ws"
+
+[watch]
+ignore = ["dist"]

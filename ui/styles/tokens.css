@@ -1,0 +1,81 @@
+/* Charte « Nuit » (tokens.json of the design charter). Names follow the charter. */
+
+@font-face {
+  font-family: "Roboto";
+  src: url("assets/fonts/roboto-var.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Roboto Condensed";
+  src: url("assets/fonts/roboto-condensed-var.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --fond: #000000;
+  --fond-barre: #0a0c10;
+  --surface: #121212;
+  --surface-haute: #292d2e;
+  --texte: #ffffff;
+  --texte-doux: #b3b8bc;
+  --texte-discret: #6f777c;
+  --bordure: var(--texte-discret);
+  --bordure-claire: var(--texte);
+  --rouge: #cc0000;
+  --rouge-survol: #990f0f;
+  --rouge-sombre: #690504;
+  --rouge-nuit: #300303;
+  --or: #ffc969;
+  --or-sombre: #624118;
+  --sur-plein: var(--texte);
+  --focus: var(--texte);
+  --voile: rgba(0, 0, 0, 0.65);
+  /* Status hues of the charter's « natures », reused for states that must not be red. */
+  --etat-actif: #5ad1e6;
+  --etat-alerte: #ff8a4c;
+
+  /* CJK fallbacks: map names may contain characters Roboto does not cover. */
+  --cjk: "Microsoft YaHei UI", "Yu Gothic UI", "Malgun Gothic", "PingFang SC", "Hiragino Sans", "Noto Sans CJK SC";
+  --font-titre: "Roboto Condensed", Arial, Helvetica, var(--cjk), sans-serif;
+  --font-texte: Roboto, Arial, Helvetica, var(--cjk), sans-serif;
+
+  --espace-1: 4px;
+  --espace-2: 8px;
+  --espace-3: 12px;
+  --espace-4: 16px;
+  --espace-6: 24px;
+  --espace-8: 32px;
+  --espace-12: 48px;
+  --cible: 44px;
+  --cible-compacte: 36px;
+  --largeur-lecture: 720px;
+
+  --rayon-media: 5px;
+  --rayon-rond: 9999px;
+
+  --ombre-focus: 0 0 3px 2px #000000;
+  --lueur-rouge: 0 0 10px 0 #690504;
+  --ombre-portee: 5px 5px 15px 5px rgba(0, 0, 0, 0.5);
+  --ombre-interne: inset 0 0 10px 5px rgba(0, 0, 0, 0.2);
+
+  --biseau: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+  --biseau-fin: polygon(4px 0, 100% 0, calc(100% - 4px) 100%, 0 100%);
+
+  --duree-couleur: 0.3s;
+  --duree-ouverture: 0.5s;
+
+  --nav-largeur: 216px;
+  --barre-hauteur: 72px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duree-couleur: 0s;
+    --duree-ouverture: 0s;
+  }
+}

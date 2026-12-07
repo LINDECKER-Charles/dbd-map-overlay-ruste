@@ -1,0 +1,209 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  overflow: hidden;
+  background: var(--fond);
+  color: var(--texte);
+  font: 400 16px/24px var(--font-texte);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+h1,
+h2,
+h3,
+h4,
+p,
+ul,
+ol,
+dl,
+figure {
+  margin: 0;
+}
+
+ul[role="list"],
+ol[role="list"] {
+  list-style: none;
+  padding: 0;
+}
+
+a {
+  color: inherit;
+}
+
+:focus {
+  outline: none;
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+  box-shadow: var(--ombre-focus);
+}
+
+::selection {
+  background: var(--rouge-sombre);
+  color: var(--texte);
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--surface-haute) transparent;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+[lang="en"] {
+  font-synthesis: none;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: fixed;
+  top: var(--espace-2);
+  left: var(--espace-2);
+  z-index: 100;
+  padding: var(--espace-2) var(--espace-4);
+  background: var(--rouge);
+  color: var(--sur-plein);
+  font: 700 14px/20px var(--font-titre);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  transform: translateY(-200%);
+}
+
+.skip-link:focus-visible {
+  transform: none;
+}
+
+/* ---------- Type styles of the charter ---------- */
+
+.t-ecran {
+  font: 700 40px/40px var(--font-titre);
+  text-transform: uppercase;
+}
+
+.t-page {
+  font: 700 28px/32px var(--font-titre);
+  text-transform: uppercase;
+}
+
+.t-section {
+  font: 700 20px/24px var(--font-titre);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.t-carte {
+  font: 700 18px/22px var(--font-titre);
+}
+
+.t-etiquette,
+.t-meta {
+  font: 700 12px/16px var(--font-titre);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.t-petit {
+  font: 400 14px/20px var(--font-texte);
+}
+
+.t-doux {
+  color: var(--texte-doux);
+}
+
+.t-num {
+  font-variant-numeric: tabular-nums;
+}
+
+kbd {
+  display: inline-flex;
+  align-items: center;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 var(--espace-2);
+  border: 1px solid var(--bordure);
+  border-bottom-width: 2px;
+  background: var(--surface-haute);
+  color: var(--texte);
+  font: 700 13px/16px var(--font-titre);
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+}
+
+.kbd-combo {
+  display: inline-flex;
+  flex-wrap: nowrap;
+  white-space: nowrap;
+  align-items: center;
+  gap: var(--espace-1);
+}
+
+.kbd-combo__plus {
+  color: var(--texte-doux);
+  font-size: 12px;
+}
+
+svg.icone {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: square;
+  stroke-linejoin: miter;
+}
+
+svg.icone--20 {
+  width: 20px;
+  height: 20px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0s !important;
+    scroll-behavior: auto !important;
+  }
+}
