@@ -87,6 +87,21 @@ cargo deny check   # cargo install cargo-deny --locked
 
 `dbd-ui` only builds for wasm32, hence its separate Clippy run.
 
+### Fuzzing
+
+`fuzz/` holds the [cargo-fuzz](https://github.com/rust-fuzz/cargo-fuzz)
+targets, in their own workspace; ClusterFuzzLite runs them on pull requests
+that touch `crates/core` or `crates/services`, and weekly. Locally (nightly,
+Linux or WSL):
+
+```sh
+cargo +nightly fuzz list
+cargo +nightly fuzz run lobby_response -- -max_total_time=60
+```
+
+A new parser of untrusted input (network, protocol handler, file picked by the
+user) gets a target there.
+
 ## Code conventions
 
 - **Lints.** Clippy `pedantic` is on for the whole workspace and warnings are

@@ -64,6 +64,10 @@ attestation you can check before running it:
 gh attestation verify dbd-map-overlay_<version>_x64-setup.exe --repo LINDECKER-Charles/dbd-map-overlay-ruste
 ```
 
+The same provenance is attached to the release as
+`dbd-map-overlay_<version>_x64-setup.exe.intoto.jsonl`, for an offline check
+(`--bundle <that file>`).
+
 Updates download in the background and install when the app closes (or right
 away, from the notice in the app). They are signed: the app refuses an update
 that was not signed with this project's key.
