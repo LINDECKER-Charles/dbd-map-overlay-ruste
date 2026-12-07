@@ -29,11 +29,6 @@
           "type": "toml",
           "path": "Cargo.toml",
           "jsonpath": "$.workspace.package.version"
-        },
-        {
-          "type": "toml",
-          "path": "Cargo.lock",
-          "jsonpath": "$.package[?(@.name == 'dbd-map-overlay' || @.name == 'dbd-core' || @.name == 'dbd-detector' || @.name == 'dbd-ocr' || @.name == 'dbd-capture' || @.name == 'dbd-services' || @.name == 'dbd-ui')].version"
         }
       ]
     }

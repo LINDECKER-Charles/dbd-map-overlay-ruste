@@ -15,7 +15,8 @@ Principes communs : permissions en lecture au niveau du workflow, élevées par 
 
 ## Sortir une version
 
-1. Chaque push sur `main` met à jour la PR « chore: publier la version X.Y.Z » ouverte par release-please. Elle monte la version dans `Cargo.toml` (`[workspace.package]`) et dans les entrées des crates du workspace de `Cargo.lock`, et écrit `CHANGELOG.md` à partir des Conventional Commits (`feat`, `fix`, `perf`, `revert` ; les autres types sont masqués).
+1. Chaque push sur `main` met à jour la PR « chore: publier la version X.Y.Z » ouverte par release-please. Elle monte la version dans `Cargo.toml` (`[workspace.package]`) et écrit `CHANGELOG.md` à partir des Conventional Commits (`feat`, `fix`, `perf`, `revert` ; les autres types sont masqués).
+   Le job `lockfile` ajoute ensuite à cette branche un commit `cargo update --workspace` : release-please ne sait pas modifier les entrées du workspace dans `Cargo.lock`, et les builds `--locked` échoueraient sur un lockfile en retard.
 2. Merger cette PR (squash) déclenche, dans le même run :
    - le tag `vX.Y.Z` et une release **brouillon** ;
    - le build de l'installeur NSIS sous Windows, signé pour l'updater ;
