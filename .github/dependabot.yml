@@ -1,0 +1,96 @@
+version: 2
+
+# Security-first, low-noise.
+#
+# - Version updates (this file): weekly, behind a `cooldown` so a release is
+#   only proposed once it has survived a few days in the wild — most
+#   supply-chain compromises are caught and yanked within that window.
+# - Security updates (repository setting, not this file): fixes for a
+#   published advisory bypass the cooldown and the PR limit, and land the day
+#   the advisory is published.
+#
+# `ignore` would also silence security updates, so nothing is ignored: majors
+# are slowed down by a longer cooldown instead.
+
+updates:
+  # ── Rust workspace ────────────────────────────────────────────────────────
+  - package-ecosystem: cargo
+    directory: "/"
+    schedule:
+      interval: weekly
+      day: monday
+      time: "05:00"
+      timezone: "Europe/Paris"
+    cooldown:
+      default-days: 7
+      semver-patch-days: 7
+      semver-minor-days: 14
+      semver-major-days: 30
+    open-pull-requests-limit: 5
+    groups:
+      security:
+        applies-to: security-updates
+        patterns: ["*"]
+      # Tauri crates move together: the CLI, the runtime and the plugins
+      # share one release train.
+      tauri:
+        applies-to: version-updates
+        patterns: ["tauri", "tauri-*"]
+        update-types: [minor, patch]
+      # `wasm-bindgen` is pinned exactly: trunk downloads the CLI matching the
+      # lockfile, and the JS glue must match the crate.
+      wasm:
+        applies-to: version-updates
+        patterns: ["wasm-bindgen", "wasm-bindgen-*", "js-sys", "web-sys", "leptos", "leptos_*"]
+        update-types: [minor, patch]
+      dependencies:
+        applies-to: version-updates
+        patterns: ["*"]
+        update-types: [minor, patch]
+    labels: [dependencies]
+    commit-message:
+      prefix: "chore(deps)"
+
+  # ── Rust toolchain (rust-toolchain.toml) ──────────────────────────────────
+  # A new stable brings new clippy lints, and CI denies warnings: the bump
+  # arrives as a pull request whose CI shows what to fix.
+  - package-ecosystem: rust-toolchain
+    directory: "/"
+    schedule:
+      interval: weekly
+      day: monday
+      time: "05:00"
+      timezone: "Europe/Paris"
+    cooldown:
+      default-days: 7
+    labels: [dependencies]
+    commit-message:
+      prefix: "chore(deps)"
+
+  # ── GitHub Actions ────────────────────────────────────────────────────────
+  # Highest-value target: the release workflow holds the updater signing key,
+  # so a compromised action could sign a malicious update. Actions are pinned
+  # by commit SHA; the cooldown keeps a freshly compromised tag out.
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: weekly
+      day: monday
+      time: "05:00"
+      timezone: "Europe/Paris"
+    cooldown:
+      default-days: 14
+      semver-patch-days: 7
+      semver-minor-days: 14
+      semver-major-days: 30
+    open-pull-requests-limit: 5
+    groups:
+      security:
+        applies-to: security-updates
+        patterns: ["*"]
+      actions:
+        applies-to: version-updates
+        patterns: ["*"]
+    labels: [ci, dependencies]
+    commit-message:
+      prefix: "ci"
