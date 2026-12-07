@@ -88,6 +88,7 @@ pub struct Strings {
     pub origin_lobby: &'static str,
     pub origin_external: &'static str,
     pub preview_on: &'static str,
+    pub awaiting_game: &'static str,
     pub detection_switch: &'static str,
     pub detection_off: &'static str,
     pub detection_idle: &'static str,

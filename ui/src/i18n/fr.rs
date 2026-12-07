@@ -67,6 +67,7 @@ pub const FR: Strings = Strings {
     origin_lobby: "Via le lobby",
     origin_external: "Via le Stream Deck",
     preview_on: "Aperçu des réglages",
+    awaiting_game: "S'affichera au lancement du jeu",
     detection_switch: "Détection auto",
     detection_off: "Désactivée",
     detection_idle: "En veille",

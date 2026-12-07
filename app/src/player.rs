@@ -56,6 +56,16 @@ struct Core {
     logical_key: Option<String>,
     preview: bool,
     positioning: bool,
+    /// The game is running.
+    game_open: bool,
+}
+
+impl Core {
+    /// The overlay draws over the game only, except while the user sets it
+    /// up (preview, positioning).
+    fn overlay_allowed(&self) -> bool {
+        self.game_open || self.preview || self.positioning
+    }
 }
 
 /// Everything rendering needs, borrowed from the app context.
@@ -189,7 +199,38 @@ impl Player {
         let _op = lock(&self.op);
         lock(&self.core).positioning = on;
         stage.overlay.set_positioning(on);
-        self.publish();
+        // With the game closed, positioning is what shows the map.
+        self.render_locked(stage);
+    }
+
+    /// Follows the game: the overlay keeps the current map but draws it only
+    /// while the game runs.
+    pub fn set_game_open(&self, stage: Stage<'_>, open: bool) {
+        let _op = lock(&self.op);
+        let changed = {
+            let mut core = lock(&self.core);
+            std::mem::replace(&mut core.game_open, open) != open
+        };
+        if changed {
+            self.render_locked(stage);
+        }
+    }
+
+    /// Drops a map the detector put up: it belongs to a match, and closing the
+    /// game ends it. Returns whether one was dropped.
+    pub fn drop_detected(&self, stage: Stage<'_>) -> bool {
+        let _op = lock(&self.op);
+        let detected = matches!(
+            lock(&self.core).current,
+            Some(Content::Map {
+                origin: PickOrigin::Detector,
+                ..
+            })
+        );
+        if detected {
+            self.hide_locked(stage);
+        }
+        detected
     }
 
     /// Same map, another creator's layout (gallery creator filter, preferred
@@ -240,9 +281,9 @@ impl Player {
     }
 
     fn render_locked(&self, stage: Stage<'_>) {
-        let (current, preview) = {
+        let (current, preview, allowed) = {
             let core = lock(&self.core);
-            (core.current.clone(), core.preview)
+            (core.current.clone(), core.preview, core.overlay_allowed())
         };
         let origin = dbd_core::assets::scheme_origin(cfg!(windows));
         let obs_source = current.as_ref().and_then(|c| source_of(stage, c, origin));
@@ -286,6 +327,7 @@ impl Player {
         let screens = displays::list(stage.app);
         let Some(screen) = select_display(&screens, s.monitor) else {
             tracing::warn!("player: no display");
+            self.publish();
             return;
         };
         let geometry = compute(
@@ -297,7 +339,7 @@ impl Player {
         );
         stage.overlay.present_overlay(
             Frame {
-                src: (!s.hide_overlay).then_some(src.url),
+                src: (allowed && !s.hide_overlay).then_some(src.url),
                 width: s.size,
                 opacity: Some(s.opacity),
                 rotation: s.rotation,
@@ -323,6 +365,7 @@ impl Player {
                 can_show_again: core.current.is_none() && core.cached.is_some(),
                 preview: core.preview,
                 positioning: core.positioning,
+                awaiting_game: core.current.is_some() && !core.overlay_allowed(),
             }
         };
         self.tx.send_if_modified(|old| {
@@ -370,4 +413,47 @@ fn version(file: &std::path::Path) -> Option<u64> {
 
 fn lock<T>(m: &Mutex<T>) -> std::sync::MutexGuard<'_, T> {
     m.lock().unwrap_or_else(std::sync::PoisonError::into_inner)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn overlay_draws_over_the_game_or_while_set_up() {
+        let mut core = Core::default();
+        assert!(!core.overlay_allowed());
+        core.game_open = true;
+        assert!(core.overlay_allowed());
+        core.game_open = false;
+        core.preview = true;
+        assert!(core.overlay_allowed());
+        core.preview = false;
+        core.positioning = true;
+        assert!(core.overlay_allowed());
+    }
+
+    #[test]
+    fn a_map_up_with_the_game_closed_awaits_the_game() {
+        let player = Player::default();
+        player.publish();
+        assert!(!player.snapshot().awaiting_game, "nothing to await");
+
+        lock(&player.core).current = Some(Content::LobbyCustom {
+            cache_key: "lobby.png".into(),
+        });
+        player.publish();
+        assert!(player.snapshot().awaiting_game);
+
+        lock(&player.core).positioning = true;
+        player.publish();
+        assert!(!player.snapshot().awaiting_game, "positioning shows it");
+
+        let mut core = lock(&player.core);
+        core.positioning = false;
+        core.game_open = true;
+        drop(core);
+        player.publish();
+        assert!(!player.snapshot().awaiting_game);
+    }
 }

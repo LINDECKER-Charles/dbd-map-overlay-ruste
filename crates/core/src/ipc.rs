@@ -218,6 +218,7 @@ pub enum Showing {
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
+#[expect(clippy::struct_excessive_bools, reason = "independent flags of a snapshot")]
 pub struct PlayerState {
     /// `None`: nothing on the overlay.
     pub showing: Option<Showing>,
@@ -227,6 +228,9 @@ pub struct PlayerState {
     pub preview: bool,
     /// The overlay catches the mouse to be dragged.
     pub positioning: bool,
+    /// A map is up but the overlay holds it back until the game runs: it only
+    /// draws over the game, the preview and positioning aside.
+    pub awaiting_game: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

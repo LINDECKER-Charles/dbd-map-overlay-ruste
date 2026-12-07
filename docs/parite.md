@@ -60,16 +60,22 @@ Référence : `docs/upstream/*.md`, la cartographie du code Electron.
     - il contient les 2 000 dernières lignes du backend en plus de celles de l'interface ;
     - les réglages y figurent via une liste blanche, et le token n'y apparaît jamais.
 16. **Interface** : elle existe en français (par défaut) et en anglais. Upstream était en anglais seulement.
+17. **Overlay hors jeu** : la map n'est dessinée que si le jeu tourne, c'est-à-dire si un processus `DeadByDaylight*` existe (sondé chaque seconde, jeu minimisé compris). Sinon elle est gardée et l'interface indique qu'elle attend le jeu.
+    - l'aperçu des réglages et le mode glisser l'affichent quand même ;
+    - la fenêtre OBS et le lobby ne sont pas concernés ;
+    - fermer le jeu retire la map posée par la détection, sans prévenir le lobby : la partie est finie pour ce joueur seulement.
+
+    Upstream affichait l'overlay en permanence.
 
 ### Détection et OCR
 
-17. **Conversion en gris** : elle reproduit les tables libvips au lieu de la formule fermée de la spec (voir `detection.md` §4.3, corrigée).
-18. **ONNX Runtime** :
+18. **Conversion en gris** : elle reproduit les tables libvips au lieu de la formule fermée de la spec (voir `detection.md` §4.3, corrigée).
+19. **ONNX Runtime** :
     - il est lié statiquement ;
     - `DirectML.dll` est chargé en différé ;
     - la session de détection est partagée entre groupes d'écritures ;
     - sur un modèle corrompu, seul ce modèle est supprimé.
-19. **Écarts mineurs** : ils sont détaillés dans les rapports d'implémentation (`levenshtein` compté en caractères, quad dégénéré ignoré plutôt qu'en échec, etc.). Aucun ne change les verdicts sur les fixtures upstream.
+20. **Écarts mineurs** : ils sont détaillés dans les rapports d'implémentation (`levenshtein` compté en caractères, quad dégénéré ignoré plutôt qu'en échec, etc.). Aucun ne change les verdicts sur les fixtures upstream.
 
 ## Vérification
 
