@@ -28,6 +28,8 @@ fn now_showing() -> impl IntoView {
         let player = store.player.get();
         let status_suffix = if player.preview {
             format!(" · {}", t.preview_on)
+        } else if player.awaiting_game {
+            format!(" · {}", t.awaiting_game)
         } else {
             String::new()
         };

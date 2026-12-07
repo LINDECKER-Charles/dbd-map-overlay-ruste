@@ -5,6 +5,7 @@ mod commands;
 mod ctx;
 mod detection;
 mod displays;
+mod game;
 mod hotkeys;
 mod images;
 mod library;
@@ -187,6 +188,7 @@ fn setup(app: &AppHandle, logs: Arc<LogBuffer>) -> anyhow::Result<()> {
     });
     tauri::async_runtime::spawn(Arc::clone(&ctx).run_lobby_sharer(queues.shares));
     tauri::async_runtime::spawn(Arc::clone(&ctx).run_lobby_poller());
+    tauri::async_runtime::spawn(Arc::clone(&ctx).follow_game(game::watch()));
     let starter = Arc::clone(&ctx);
     tauri::async_runtime::spawn(async move {
         Arc::clone(&starter).start().await;

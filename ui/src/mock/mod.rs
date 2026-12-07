@@ -216,6 +216,7 @@ fn new_backend() -> Backend {
             can_show_again: first.is_some(),
             preview: false,
             positioning: false,
+            awaiting_game: false,
         },
         last_shown: first,
         entries,

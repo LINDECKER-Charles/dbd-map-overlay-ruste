@@ -395,6 +395,26 @@ impl Ctx {
         self.pick(entry, PickOrigin::Detector, Some(key));
     }
 
+    // ------------------------------------------------------------ game
+
+    /// Shows the overlay only while the game runs ([`crate::game::watch`]).
+    pub async fn follow_game(self: Arc<Self>, mut open: watch::Receiver<bool>) {
+        loop {
+            let now = *open.borrow_and_update();
+            let settings = self.settings.get();
+            let stage = self.stage(&settings);
+            // Not shared: the lobby's members may still be in the match.
+            if !now && self.player.drop_detected(stage) {
+                self.detection.release_overlay();
+                tracing::info!("game: closed, detected map dropped");
+            }
+            self.player.set_game_open(stage, now);
+            if open.changed().await.is_err() {
+                return;
+            }
+        }
+    }
+
     // ------------------------------------------------------------ lobby
 
     /// Polls every [`POLL_INTERVAL`], or at once when poked.
