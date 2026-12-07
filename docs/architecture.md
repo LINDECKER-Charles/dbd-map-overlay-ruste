@@ -47,7 +47,7 @@ Services (`app/src/`) :
 | `hotkeys` | Raccourcis système (réglages) et par map (`hotkeys.json`, format upstream) ; traduction des accélérateurs Electron vers `global-hotkey` ; diagnostic par raccourci (`invalid`, `unavailable`, `shadowed`, `inactive`). |
 | `lobby` | Création, rejoindre, ouverture, départ, partage et application des choix des autres membres ; un verrou async sérialise opérations et polls. |
 | `detection` | Possède le `MapDetector` ; traduit ses événements en `DetectionState`. |
-| `updater` | Mise à jour signée (plugin Tauri), installée à la sortie ou à la demande ; inactif tant que la clé n'est pas configurée. |
+| `updater` | Mise à jour signée (plugin Tauri, clé publique dans `tauri.conf.json`), lue sur les releases GitHub (`latest.json`), installée à la sortie ou à la demande. |
 | `logs` | Tampon circulaire des 2 000 dernières lignes de journal, exporté avec le journal de débogage. |
 | `tray`, `commands`, `images` | Zone de notification, commandes IPC, schéma `dbdimg`. |
 
@@ -106,6 +106,8 @@ Les maps, miniatures, l'aperçu et les maps perso reçues du lobby sont servis p
 
 - `cargo build -p dbd-map-overlay` construit l'app ; `trunk build` (dans `ui/`) produit `ui/dist`.
 - `cargo tauri dev` / `cargo tauri build` enchaînent les deux.
+- Toolchain épinglée dans `rust-toolchain.toml` (composants et cible wasm32 compris).
+- CI, releases et clé de signature : `docs/publication.md`.
 - ONNX Runtime est lié statiquement. `DirectML.dll` est chargé en différé : il est importé mais jamais utilisé, puisque l'inférence reste sur le CPU.
 - Le runtime C++ (`msvcp140*.dll`, `vcruntime140*.dll`) est installé à côté de l'exécutable. Un runtime système plus ancien que la chaîne qui a compilé ORT plante dans `std::mutex`, donc l'app ne s'appuie pas sur lui.
   - `app/build.rs` copie les DLL depuis le `VC\Redist` le plus récent dans `app/vcredist/` (ignoré par git).

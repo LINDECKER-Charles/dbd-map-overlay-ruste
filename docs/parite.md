@@ -22,7 +22,7 @@ Référence : `docs/upstream/*.md`, la cartographie du code Electron.
 | `show-map=` en argument, instance unique | portée | `app::lib` |
 | Zone de notification, réduire dans la zone de notification | portée | `app::tray` |
 | Journal de débogage | portée | `app::logs`, `save_debug_log` |
-| Mise à jour automatique | portée, **inactive** tant que la clé de signature n'est pas configurée | `app::updater` |
+| Mise à jour automatique | portée, signée, servie par les releases GitHub du portage | `app::updater`, `docs/publication.md` |
 | Relance XWayland, réglages spécifiques Linux | non vérifiée | — |
 
 ## Écarts assumés

@@ -14,7 +14,16 @@ Map images are synchronised at run time from the original project's
 (see the in-app Credits page).
 
 OCR models: PP-OCRv5 (PaddleOCR, Apache License 2.0), downloaded at run time.
+ONNX Runtime (Copyright Microsoft Corporation, MIT License) is linked
+statically into the application. The Windows installer ships the Microsoft
+Visual C++ runtime DLLs under the terms of the Visual Studio redistribution
+licence.
 Fonts: Roboto and Roboto Condensed (Apache License 2.0).
+
+Images committed in this repository: ui/assets/realms/ holds realm artwork
+from Dead by Daylight; ui/dev-fixtures/ holds thumbnails of maps from the
+original project's catalogue, compiled only into the simulated backend of
+development builds of the interface.
 
 Unofficial application, not affiliated with Behaviour Interactive.
 Dead by Daylight and its visuals belong to Behaviour Interactive Inc.
