@@ -1,0 +1,49 @@
+# cargo-deny: advisories, licences, bans and sources of the dependency graph.
+# Run locally with `cargo deny check`; CI runs it in .github/workflows/security.yml.
+
+[graph]
+# What ships: the Windows app and the wasm32 interface.
+targets = ["x86_64-pc-windows-msvc", "wasm32-unknown-unknown"]
+all-features = false
+
+[advisories]
+# Vulnerabilities always fail. Unmaintained crates fail only when the workspace
+# depends on them directly: transitive ones are the upstream crate's to replace.
+unmaintained = "workspace"
+yanked = "deny"
+ignore = []
+
+[licenses]
+# Every licence below is permissive or weak-copyleft at file level (MPL-2.0),
+# compatible with distributing the app under Apache-2.0.
+allow = [
+    "0BSD",
+    "Apache-2.0",
+    "BSD-3-Clause",
+    "BSL-1.0",
+    "CC0-1.0",
+    "CDLA-Permissive-2.0",
+    "ISC",
+    "MIT",
+    "MIT-0",
+    "MPL-2.0",
+    "Unicode-3.0",
+    "Unlicense",
+    "Zlib",
+]
+confidence-threshold = 0.9
+
+[licenses.private]
+# Workspace crates are `publish = false`.
+ignore = true
+
+[bans]
+# Tauri's tree carries duplicate versions it does not control: reported, not fatal.
+multiple-versions = "warn"
+wildcards = "deny"
+allow-wildcard-paths = true
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]
