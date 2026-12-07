@@ -19,7 +19,7 @@ Principes communs : permissions en lecture au niveau du workflow, élevées par 
    Le job `lockfile` ajoute ensuite à cette branche un commit `cargo update --workspace` : release-please ne sait pas modifier les entrées du workspace dans `Cargo.lock`, et les builds `--locked` échoueraient sur un lockfile en retard.
 2. Merger cette PR (squash) déclenche, dans le même run :
    - le tag `vX.Y.Z` et une release **brouillon** ;
-   - le build de l'installeur NSIS sous Windows, signé pour l'updater ;
+   - le build de l'installeur NSIS sous Windows, depuis le commit tagué, signé pour l'updater ;
    - l'attestation de provenance SLSA de l'installeur ;
    - l'upload de `dbd-map-overlay_X.Y.Z_x64-setup.exe`, de sa `.sig`, de `latest.json` et de `SHA256SUMS.txt`, puis la publication de la release (marquée *latest*).
 3. Les apps installées lisent `releases/latest/download/latest.json` au démarrage, téléchargent la mise à jour et l'installent à la fermeture.
@@ -28,7 +28,7 @@ La release reste en brouillon tant que les fichiers ne sont pas tous attachés :
 
 Version de départ : `initial-version` 0.1.0 (`release-please-config.json`), le manifeste `.release-please-manifest.json` est vide jusqu'à la première release. Avant 1.0, un `feat!`/`BREAKING CHANGE` monte la mineure (`bump-minor-pre-major`).
 
-La PR de release est ouverte avec `GITHUB_TOKEN` : la CI ne tourne pas dessus (limite GitHub). Ne pas rendre de check obligatoire sur `main`, sinon elle reste bloquée.
+La PR de release est ouverte par `github-actions` : ses runs `ci` et `security` restent en attente d'approbation (*Approve and run workflows* dans la PR). Les approuver avant de merger ; ne pas rendre de check obligatoire sur `main` sans cette étape, sinon la PR reste bloquée.
 
 ### Tester le build sans publier
 
