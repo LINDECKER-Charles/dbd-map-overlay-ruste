@@ -19,8 +19,8 @@ Detected automatically from the loading screen, or picked by hand.
 A rewrite in Rust — [Tauri 2](https://tauri.app/) shell, [Leptos](https://leptos.dev/)
 interface, native detection and OCR — of
 [DBD Map Overlay](https://github.com/LucaFontanot/dbd-map-overlay) by Luca Fontanot.
-It keeps the original's map catalogue, its shared-lobby protocol and its
-settings files, so an existing setup carries over.
+It keeps the original's map catalogue, its shared-lobby protocol and the
+format of its settings and hotkey files.
 
 > Unofficial tool, not affiliated with or endorsed by Behaviour Interactive.
 > It only reads the game window, like a screen recorder: it never touches the
