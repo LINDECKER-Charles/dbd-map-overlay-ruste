@@ -8,7 +8,8 @@ Ce que fait la CI, comment sort une version, où vit la clé de signature et quo
 |---|---|---|
 | `.github/workflows/ci.yml` | PR, push `main` | rustfmt ; Clippy wasm32 + `trunk build` (Ubuntu) ; Clippy natif + tests (Windows), y compris les tests de détection de bout en bout sur les captures upstream et les modèles OCR (cache) |
 | `.github/workflows/security.yml` | PR, push `main`, lundi | CodeQL (`rust`, `actions`, `javascript-typescript`), cargo-deny (`deny.toml`), gitleaks (historique complet), zizmor (workflows) |
-| `.github/workflows/scorecard.yml` | push `main`, lundi, règles de protection | OpenSSF Scorecard → code scanning + badge |
+| `.github/workflows/scorecard.yml` | push `main`, lundi, règles de protection | OpenSSF Scorecard → code scanning + badge ; ses avis OSV ignorés à bon escient sont justifiés dans `osv-scanner.toml` |
+| `.github/workflows/fuzz.yml` | PR touchant `crates/core`, `crates/services` ou `fuzz/`, dimanche, manuel | ClusterFuzzLite : 5 min de fuzzing par PR, 30 min en lot chaque semaine (corpus conservé en artefacts) |
 | `.github/workflows/release.yml` | push `main`, manuel | release-please, build et signature de l'installeur, attestation, publication |
 
 Principes communs : permissions en lecture au niveau du workflow, élevées par job ; actions épinglées par SHA (Dependabot les fait monter) ; `persist-credentials: false` sur chaque checkout ; toolchain épinglée dans `rust-toolchain.toml`.
@@ -21,7 +22,7 @@ Principes communs : permissions en lecture au niveau du workflow, élevées par 
    - le tag `vX.Y.Z` et une release **brouillon** ;
    - le build de l'installeur NSIS sous Windows, depuis le commit tagué, signé pour l'updater ;
    - l'attestation de provenance SLSA de l'installeur ;
-   - l'upload de `dbd-map-overlay_X.Y.Z_x64-setup.exe`, de sa `.sig`, de `latest.json` et de `SHA256SUMS.txt`, puis la publication de la release (marquée *latest*).
+   - l'upload de `dbd-map-overlay_X.Y.Z_x64-setup.exe`, de sa `.sig`, de sa provenance (`.intoto.jsonl`), de `latest.json` et de `SHA256SUMS.txt`, puis la publication de la release (marquée *latest*).
 3. Les apps installées lisent `releases/latest/download/latest.json` au démarrage, téléchargent la mise à jour et l'installent à la fermeture.
 
 La release reste en brouillon tant que les fichiers ne sont pas tous attachés : `latest.json` ne pointe jamais vers un installeur absent.

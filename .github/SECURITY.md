@@ -116,7 +116,8 @@ binaries of [`ort`](https://ort.pyke.io/), downloaded at build time.
   read the signing key (a `release` environment restricted to `main`).
 - **Updates.** Every update is signed with the project's minisign key; the app
   embeds the public key and refuses an update whose signature does not match.
-- **Provenance.** Each installer carries a SLSA build-provenance attestation:
+- **Provenance.** Each installer carries a SLSA build-provenance attestation,
+  also attached to the release as `<installer>.intoto.jsonl`:
 
   ```sh
   gh attestation verify dbd-map-overlay_<version>_x64-setup.exe --repo LINDECKER-Charles/dbd-map-overlay-ruste
@@ -134,6 +135,8 @@ binaries of [`ort`](https://ort.pyke.io/), downloaded at build time.
 | cargo-deny | `security.yml` | RustSec advisories, licences, banned and unknown sources (`deny.toml`) |
 | gitleaks | `security.yml` | secrets in the whole history (`.gitleaks.toml`) |
 | zizmor | `security.yml` | workflow security: injection, permissions, credentials, pinning |
+| OSV-Scanner (through Scorecard) | `scorecard.yml` | known advisories in `Cargo.lock`; justified exceptions in `osv-scanner.toml` |
+| ClusterFuzzLite | `fuzz.yml` | libFuzzer + AddressSanitizer on the parsers of untrusted input (`fuzz/`): image-protocol paths, lobby server answers, remote markdown |
 | OpenSSF Scorecard | `scorecard.yml` | supply-chain posture, published behind the badge above |
 | Clippy (pedantic, `-D warnings`) + tests | `ci.yml` | every pull request and push to `main` |
 | Dependabot | `dependabot.yml` | weekly grouped updates (Cargo, toolchain, Actions) behind a cooldown; security updates immediately |
