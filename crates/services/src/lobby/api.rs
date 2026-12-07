@@ -116,7 +116,8 @@ pub struct LobbyState {
 }
 
 impl LobbyState {
-    fn from_response(body: &Value) -> Self {
+    /// Decodes a `getLobbyData` body; never fails, missing fields stay empty.
+    pub fn from_response(body: &Value) -> Self {
         let kind = match body.get("type").and_then(Value::as_str) {
             Some("standard") => MapKind::Standard,
             Some("custom") => MapKind::Custom,
