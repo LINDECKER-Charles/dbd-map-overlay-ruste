@@ -1,0 +1,42 @@
+[package]
+name = "dbd-fuzz"
+version = "0.0.0"
+edition = "2024"
+license = "Apache-2.0"
+publish = false
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+dbd-core = { path = "../crates/core" }
+dbd-services = { path = "../crates/services" }
+html5ever = "0.40"
+libfuzzer-sys = "0.4"
+serde_json = "1"
+
+# Its own workspace: the targets build with cargo-fuzz (nightly, sanitizers),
+# never alongside the product.
+[workspace]
+members = ["."]
+
+[[bin]]
+name = "image_path"
+path = "fuzz_targets/image_path.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "lobby_response"
+path = "fuzz_targets/lobby_response.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "markdown"
+path = "fuzz_targets/markdown.rs"
+test = false
+doc = false
+bench = false
