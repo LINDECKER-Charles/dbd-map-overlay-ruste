@@ -133,7 +133,8 @@ jobs:
             platforms = [ordered]@{ 'windows-x86_64-nsis' = $platform; 'windows-x86_64' = $platform }
           } | ConvertTo-Json -Depth 4 | Set-Content -Encoding utf8NoBOM dist/latest.json
           $hash = (Get-FileHash -Algorithm SHA256 "dist/$installer").Hash.ToLowerInvariant()
-          "$hash  $installer" | Set-Content -Encoding utf8NoBOM dist/SHA256SUMS.txt
+          # LF, not Set-Content's CRLF, or `sha256sum -c` fails outside Windows.
+          [IO.File]::WriteAllText((Join-Path $PWD 'dist/SHA256SUMS.txt'), "$hash  $installer`n")
           Get-ChildItem dist | Format-Table Name, Length
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
