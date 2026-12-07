@@ -70,7 +70,8 @@ updates:
   # ── GitHub Actions ────────────────────────────────────────────────────────
   # Highest-value target: the release workflow holds the updater signing key,
   # so a compromised action could sign a malicious update. Actions are pinned
-  # by commit SHA; the cooldown keeps a freshly compromised tag out.
+  # by commit SHA; the cooldown keeps a freshly compromised tag out. (This
+  # ecosystem only takes `default-days`: no per-semver windows.)
   - package-ecosystem: github-actions
     directory: "/"
     schedule:
@@ -80,9 +81,6 @@ updates:
       timezone: "Europe/Paris"
     cooldown:
       default-days: 14
-      semver-patch-days: 7
-      semver-minor-days: 14
-      semver-major-days: 30
     open-pull-requests-limit: 5
     groups:
       security:
