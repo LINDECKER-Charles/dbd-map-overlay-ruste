@@ -1,0 +1,128 @@
+name: release
+
+# Every push to main updates the release pull request (version bump in
+# Cargo.toml and Cargo.lock, CHANGELOG.md from the Conventional Commits).
+# Merging it tags the commit and opens a draft release; the installer is then
+# built, signed for the updater, attested, attached, and the release published.
+#
+# workflow_dispatch builds the installer as a workflow artifact only.
+#
+# Everything runs in this one workflow because events raised with
+# GITHUB_TOKEN (the tag, the release) do not trigger other workflows.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release-please:
+    name: release-please
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
+    outputs:
+      created: ${{ steps.release.outputs.release_created }}
+      tag: ${{ steps.release.outputs.tag_name }}
+    steps:
+      - id: release
+        uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7 # v5.0.0
+        with:
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
+
+  build:
+    name: installer (windows x64)
+    needs: release-please
+    if: ${{ !cancelled() && (github.event_name == 'workflow_dispatch' || needs.release-please.outputs.created == 'true') }}
+    runs-on: windows-latest
+    # Holds the updater signing key; its deployment policy only admits main.
+    environment: release
+    permissions:
+      contents: read
+    env:
+      CARGO_TERM_COLOR: always
+      CARGO_INCREMENTAL: 0
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the pinned toolchain
+        run: rustup toolchain install
+      # No build cache here: a release is built from a clean state, so a cache
+      # written by another workflow can never end up in a signed installer.
+      - uses: taiki-e/install-action@ba5e746c23a7afe3397118297613968c6e2d46e6 # v2.90.16
+        with:
+          tool: trunk@0.21.14,tauri-cli@2.13.0
+      - name: Build and sign
+        shell: bash
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: cargo tauri build --ci --config '{"bundle":{"createUpdaterArtifacts":true}}' -- --locked
+      - name: Collect the assets and the updater manifest
+        shell: pwsh
+        env:
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $meta = cargo metadata --no-deps --format-version 1 --locked | ConvertFrom-Json
+          $version = ($meta.packages | Where-Object name -eq 'dbd-map-overlay').version
+          $installer = "dbd-map-overlay_${version}_x64-setup.exe"
+          $source = Join-Path 'target/release/bundle/nsis' "DBD Map Overlay_${version}_x64-setup.exe"
+          New-Item -ItemType Directory -Force dist | Out-Null
+          Copy-Item -LiteralPath $source "dist/$installer"
+          Copy-Item -LiteralPath "$source.sig" "dist/$installer.sig"
+          $platform = [ordered]@{
+            signature = (Get-Content -Raw "dist/$installer.sig").Trim()
+            url = "https://github.com/$env:REPOSITORY/releases/download/v$version/$installer"
+          }
+          [ordered]@{
+            version = $version
+            notes = "https://github.com/$env:REPOSITORY/releases/tag/v$version"
+            pub_date = (Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ')
+            platforms = [ordered]@{ 'windows-x86_64-nsis' = $platform; 'windows-x86_64' = $platform }
+          } | ConvertTo-Json -Depth 4 | Set-Content -Encoding utf8NoBOM dist/latest.json
+          $hash = (Get-FileHash -Algorithm SHA256 "dist/$installer").Hash.ToLowerInvariant()
+          "$hash  $installer" | Set-Content -Encoding utf8NoBOM dist/SHA256SUMS.txt
+          Get-ChildItem dist | Format-Table Name, Length
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: installer
+          path: dist
+          if-no-files-found: error
+
+  publish:
+    name: publish the release
+    needs: [release-please, build]
+    if: needs.release-please.outputs.created == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: installer
+          path: dist
+      # SLSA build provenance: `gh attestation verify <installer> --repo <owner>/<repo>`.
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: dist/*.exe
+      - name: Attach the assets and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.release-please.outputs.tag }}
+        run: |
+          gh release upload "$TAG" dist/* --repo "$GITHUB_REPOSITORY" --clobber
+          gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --draft=false --latest
