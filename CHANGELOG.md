@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.1.1](https://github.com/LINDECKER-Charles/dbd-map-overlay-ruste/compare/v0.1.0...v0.1.1) (2026-12-07)
+
+
+### Corrections
+
+* **app:** afficher l'icône de l'app dans l'installeur ([64101bc](https://github.com/LINDECKER-Charles/dbd-map-overlay-ruste/commit/64101bc363c6d06b4540785d57492507cd78909e))
+* masquer l'overlay quand le jeu n'est pas lancé ([0808b48](https://github.com/LINDECKER-Charles/dbd-map-overlay-ruste/commit/0808b48442cf3f514bd6198cb2d2d9cd11324e95))
+
 ## 0.1.0 (2026-12-07)
 
 
