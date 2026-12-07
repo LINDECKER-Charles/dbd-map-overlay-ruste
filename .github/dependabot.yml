@@ -76,6 +76,8 @@ updates:
       interval: monthly
       time: "05:00"
       timezone: "Europe/Paris"
+    cooldown:
+      default-days: 7
     labels: [ci, dependencies]
     commit-message:
       prefix: "ci"
