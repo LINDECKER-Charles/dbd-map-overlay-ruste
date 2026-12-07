@@ -1,0 +1,1 @@
+doc-valid-idents = ["PaddleOCR", "PaddlePaddle", "PP-OCRv5", "ONNX", "WebView2", "WebKitGTK", "StreamController", "HuggingFace", "XWayland", "..", "GitHub"]

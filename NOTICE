@@ -1,0 +1,20 @@
+DBD Map Overlay (Rust port)
+
+This product is a derivative work of "DBD Map Overlay"
+(https://github.com/LucaFontanot/dbd-map-overlay), Copyright Luca Fontanot,
+licensed under the Apache License, Version 2.0.
+
+It was rewritten in Rust (Tauri 2 shell, Leptos interface). Behaviour, map
+detection, the shared lobby protocol and the map catalogue format follow the
+original application; docs/upstream/ maps the original source and
+docs/parite.md lists every intentional deviation.
+
+Map images are synchronised at run time from the original project's
+"generated-pictures" branch and remain the work of their respective creators
+(see the in-app Credits page).
+
+OCR models: PP-OCRv5 (PaddleOCR, Apache License 2.0), downloaded at run time.
+Fonts: Roboto and Roboto Condensed (Apache License 2.0).
+
+Unofficial application, not affiliated with Behaviour Interactive.
+Dead by Daylight and its visuals belong to Behaviour Interactive Inc.

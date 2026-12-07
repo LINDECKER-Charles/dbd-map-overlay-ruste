@@ -1,0 +1,85 @@
+[workspace]
+resolver = "3"
+members = [
+    "crates/core",
+    "crates/detector",
+    "crates/ocr",
+    "crates/capture",
+    "crates/services",
+    "app",
+    "ui",
+]
+# The UI only builds for wasm32 (trunk); keep host-side `cargo test` on the native crates.
+default-members = [
+    "crates/core",
+    "crates/detector",
+    "crates/ocr",
+    "crates/capture",
+    "crates/services",
+    "app",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.95"
+license = "Apache-2.0"
+repository = "https://github.com/LINDECKER-Charles/dbd-map-overlay-ruste"
+publish = false
+
+[workspace.dependencies]
+dbd-core = { path = "crates/core" }
+dbd-detector = { path = "crates/detector" }
+dbd-ocr = { path = "crates/ocr" }
+dbd-capture = { path = "crates/capture" }
+dbd-services = { path = "crates/services" }
+
+anyhow = "1"
+base64 = "0.22"
+futures = "0.3"
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "webp", "gif"] }
+indexmap = { version = "2", features = ["serde"] }
+md-5 = "0.11"
+reqwest = { version = "0.13", default-features = false, features = ["rustls", "http2", "json", "query", "stream"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+sha2 = "0.11"
+tempfile = "3"
+thiserror = "2"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "sync", "time", "fs"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "fmt"] }
+unicode-normalization = "0.1"
+uuid = { version = "1", features = ["v4", "serde"] }
+
+[workspace.lints.rust]
+unsafe_code = "deny"
+missing_debug_implementations = "warn"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
+module_name_repetitions = "allow"
+must_use_candidate = "allow"
+missing_errors_doc = "allow"
+missing_panics_doc = "allow"
+cast_precision_loss = "allow"
+cast_possible_truncation = "allow"
+cast_sign_loss = "allow"
+cast_possible_wrap = "allow"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = "symbols"
+
+# The UI's wasm (`trunk build --cargo-profile wasm-release`): size first, and
+# not stripped, so wasm-opt still reads the target-features section.
+[profile.wasm-release]
+inherits = "release"
+opt-level = "z"
+strip = "none"
+
+# Image decoding and ONNX pre/post-processing are unusable unoptimised in debug builds.
+[profile.dev.package."*"]
+opt-level = 2

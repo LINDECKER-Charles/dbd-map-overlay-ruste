@@ -1,0 +1,5 @@
+/target/
+/ui/dist/
+/app/gen/
+/app/vcredist/
+*.ses
