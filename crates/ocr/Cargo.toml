@@ -1,0 +1,29 @@
+[package]
+name = "dbd-ocr"
+description = "PaddleOCR (PP-OCRv5) text recognition on ONNX Runtime, with the model catalogue and on-demand model downloads."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+dbd-detector.workspace = true
+indexmap.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+# ONNX Runtime 1.31 is linked statically from pyke's prebuilt binaries (`download-binaries`): no onnxruntime.dll.
+# That build still imports DirectML.dll (System32 on Windows 10 2004+/11, never used: CPU only) and the VC++ 2015-2022
+# runtime (MSVCP140*.dll, VCRUNTIME140*.dll). The TLS feature only concerns the build script's download. API level 17
+# (the default) keeps ort from setting an automatic EP-selection policy (api-22+): sessions stay on the CPU provider.
+ort = { version = "=2.0.0-rc.15", default-features = false, features = ["std", "tracing", "download-binaries", "tls-rustls"] }
+ureq = { version = "3.6.0", default-features = false, features = ["rustls"] }
+yaml-rust2 = { version = "0.13.2", default-features = false }
+
+[dev-dependencies]
+dbd-core.workspace = true
+image.workspace = true
+tempfile.workspace = true
+
+[lints]
+workspace = true
