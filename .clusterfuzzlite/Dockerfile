@@ -1,5 +1,5 @@
 # Pinned by digest; Dependabot (docker) moves it.
-FROM gcr.io/oss-fuzz-base/base-builder-rust@sha256:6f8e76ed447d22b110c981db608e20d9cd4d3a805d4276f356d28f8462314164
+FROM gcr.io/oss-fuzz-base/base-builder-rust@sha256:b8b9f2da8f7e1a987ab1360e952c0a15caf63e028aa5603a6c335acce298a406
 
 # The image's nightly predates the workspace's rust-version: use a dated one.
 ENV RUSTUP_TOOLCHAIN=nightly-2026-12-01
